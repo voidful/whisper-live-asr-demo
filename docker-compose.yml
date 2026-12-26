@@ -1,15 +1,9 @@
-version: '3'
 services:
   server:
-    build:
-      context: './'
-      dockerfile: 'Dockerfile'
-    restart: always
-    container_name: asr-demo-server
+    build: .
     ports:
-      - "80:443"
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - capabilities: ['gpu']
+      - "127.0.0.1:12380:12380"
+    volumes:
+      - models:/models
+volumes:
+  models:

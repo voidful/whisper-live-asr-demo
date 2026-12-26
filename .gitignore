@@ -177,3 +177,6 @@ cython_debug/
 cert.pem
 key.pem
 
+
+# Local TLS credentials
+*.pem

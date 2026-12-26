@@ -20,6 +20,7 @@
  *   'clipping' TODO
  *
  */ 
+let meter
 let volumeState = 'mute'
 
 let speechStarted = false
@@ -117,6 +118,7 @@ function signal(timestamp, duration) {
 
     dispatchEvent( 'speechstart', eventData )
 
+    prerecordingItems = 0
     speechstartTime = timestamp
     speechStarted = true
     speechVolumesList = []
@@ -232,7 +234,8 @@ function sampleThresholdsDecision(muteVolume, speakingMinVolume) {
   // MUTE
   // mic is OFF/mute (volume is ~0)
   //
-  if (meter.volume < muteVolume )
+  // Zero samples after speech still count toward the end of the phrase.
+  if (!speechStarted && meter.volume < muteVolume)
 
     mute(timestamp, duration) 
 
@@ -327,29 +330,26 @@ function prerecording( prespeechstartMsecs, timeoutMsecs ) {
  *
  */
 
-function audioDetection(config) {
+function audioDetection(config, level) {
+  meter = level
+  volumeState = 'mute'
+  speechStarted = false
+  silenceItems = 0
+  signalItems = 0
+  speechstartTime = Date.now()
+  prerecordingItems = 0
+  speechVolumesList = []
 
-  setTimeout( 
-    () => {
-
-      prerecording( config.prespeechstartMsecs, config.timeoutMsecs )
-
-      // to avoid feedback, recording could be suspended 
-      // when the system play audio with a loudspeakers
-      if (config.recordingEnabled) {
-
-        sampleThresholdsDecision(config.muteVolume, config.speakingMinVolume)
-      }  
-
-      // recursively call this function
-      audioDetection(config)
-
-    }, 
-    config.timeoutMsecs 
-  )
-
+  const timer = setInterval(() => {
+    if (!config.recordingEnabled) return
+    meter.sample()
+    sampleThresholdsDecision(config.muteVolume, config.speakingMinVolume)
+    // Keep live segments below the server limit, including pre-roll.
+    if (speechStarted && Date.now() - speechstartTime > 27000) {
+      speechStarted = false
+      dispatchEvent('speechstop')
+    }
+    if (config.recordingEnabled && !speechStarted) prerecording(config.prespeechstartMsecs, config.timeoutMsecs)
+  }, config.timeoutMsecs)
+  return () => clearInterval(timer)
 }
-
-
-//export { audioDetection }
-

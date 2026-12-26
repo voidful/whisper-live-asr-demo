@@ -1,29 +1,69 @@
 <!doctype html>
-<html>
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Whisper · Live transcription</title>
     <link rel="stylesheet" href="index.css">
+    <link rel="icon" href="data:,">
 </head>
-
 <body>
-<div>
-    <div class="words" contentEditable>
-        click here to start recording
+<main>
+    <header>
+        <div class="brand">
+            <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+                <rect width="40" height="40" rx="11" fill="#11544e"/>
+                <path d="M8 18v4m6-10v16m6-21v26m6-19v12m6-9v6" stroke="#defcc0" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            Whisper <span>Live demo</span>
+        </div>
+        <span id="indicator">Microphone off</span>
+    </header>
+    <h1>Speech to text</h1>
+    <p class="intro">Try the sample first. Each clip goes to this page’s server for transcription.</p>
+    <div id="status" role="status" aria-live="polite" aria-atomic="true">Ready. No microphone needed for the sample.</div>
+    <div class="workspace">
+        <div class="sources">
+            <section>
+                <h2>Sample recording</h2>
+                <blockquote>“Welcome to the speech recognition demo.”</blockquote>
+                <audio src="sample.wav" controls preload="metadata" aria-label="Listen to the English sample"></audio>
+                <button id="sample">Transcribe sample</button>
+            </section>
+            <section>
+                <h2>Microphone</h2>
+                <p id="instructions">Allow access, say a short sentence, then pause. Wait for the text before speaking again.</p>
+                <meter id="level" aria-label="Microphone level" min="0" max="1" value="0"></meter>
+                <button id="start" class="outline" aria-describedby="instructions">Start microphone</button>
+                <button id="stop" hidden>Stop microphone</button>
+            </section>
+            <section>
+                <h2><label for="file">Your recording</label></h2>
+                <p id="limits">Up to 30 seconds and 16 MiB. WAV recommended.</p>
+                <input id="file" type="file" accept="audio/*,.webm,.m4a" aria-describedby="limits">
+                <button id="upload" class="outline" disabled>Transcribe file</button>
+            </section>
+        </div>
+        <section class="results" aria-labelledby="results">
+            <div class="row">
+                <h2 id="results">Transcript</h2>
+                <span id="count">0 clips</span>
+            </div>
+            <p id="hint">Text will appear here after each clip.</p>
+            <div id="transcript" role="log" aria-labelledby="results" tabindex="0"></div>
+            <div class="actions">
+                <button class="outline" id="copy" disabled>Copy text</button>
+                <button class="outline" id="clear" disabled>Clear</button>
+            </div>
+        </section>
     </div>
-    <div class="status">Status:&ensp;
-        <div id="status">waiting</div>
-    </div>
-</div>
-
-<script src="volume-meter.js"></script>
+    <footer>Stop discards unfinished speech. Refreshing clears the transcript.</footer>
+    <noscript>Enable JavaScript or run python app.py --transcribe website/sample.wav in your terminal.</noscript>
+</main>
 <script src="audioDetectionConfig.js"></script>
 <script src="audioDetection.js"></script>
-<script src="audioStream.js"></script>
-
 <script src="demoAudioRecorder.js"></script>
-<script src="demoAudioDetectionListeners.js"></script>
+<script src="audioStream.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
