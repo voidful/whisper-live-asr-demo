@@ -4,6 +4,8 @@ Transcribe a short recording on your machine, then try speaking one sentence at 
 The browser detects pauses with [WeBAD](https://github.com/voidful/WeBAD/tree/master#webad-event-bus-api-solution).
 The server runs Whisper after each pause. It does not stream partial words.
 
+[Dependencies](requirements.txt) · [Compose configuration](docker-compose.yml)
+
 ## First transcript on CPU
 
 You need Python 3.11 or 3.12, a CPU and an internet connection for installation and the
